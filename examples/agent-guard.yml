@@ -1,0 +1,28 @@
+# Copy to .github/workflows/agent-guard.yml
+name: agent-guard
+
+on:
+  pull_request:
+    paths: ["**/*.tf", "**/*.tofu", "**/.terraform.lock.hcl"]
+
+permissions:
+  contents: read
+  pull-requests: write   # to post the report as a comment
+  id-token: write        # only if your plan uses OIDC to reach the cloud
+
+jobs:
+  guard:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0     # lets the guard see module and provider source changes
+
+      # Give the plan read-only credentials, e.g. with aws-actions/configure-aws-credentials and OIDC.
+
+      - uses: balakrishnagatla/infralens-agent-guard@v1
+        with:
+          working-directory: infra
+          # plan-json: plan.json          # or pass a plan you already made
+          # checkov: "true"
+          # infracost-api-key: ${{ secrets.INFRACOST_API_KEY }}

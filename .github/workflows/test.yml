@@ -1,0 +1,72 @@
+name: test
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  risky-plan-blocks:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - id: guard
+        uses: ./
+        with:
+          plan-json: tests/risky.plan.json
+          agent: "yes"
+          fail-on: never
+          comment: "false"
+      - name: Expect a block for an agent-written risky plan
+        env:
+          VERDICT: ${{ steps.guard.outputs.verdict }}
+          AGENT: ${{ steps.guard.outputs.agent }}
+          COST: ${{ steps.guard.outputs.monthly-cost-delta }}
+        run: |
+          echo "verdict=$VERDICT agent=$AGENT cost=$COST"
+          [ "$VERDICT" = block ] && [ "$AGENT" = true ] && [ "$COST" = 593.49 ]
+
+  clean-plan-passes:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - id: guard
+        uses: ./
+        with:
+          plan-json: tests/clean.plan.json
+          agent: "yes"
+          comment: "false"
+      - env:
+          VERDICT: ${{ steps.guard.outputs.verdict }}
+        run: '[ "$VERDICT" = pass ]'
+
+  runs-tofu-plan:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - id: guard
+        uses: ./
+        with:
+          working-directory: tests/tf-clean
+          comment: "false"
+      - env:
+          VERDICT: ${{ steps.guard.outputs.verdict }}
+        run: '[ "$VERDICT" = pass ]'
+
+  blocks-by-default:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - id: guard
+        uses: ./
+        continue-on-error: true
+        with:
+          plan-json: tests/risky.plan.json
+          comment: "false"
+      - env:
+          OUTCOME: ${{ steps.guard.outcome }}
+        run: '[ "$OUTCOME" = failure ]'
