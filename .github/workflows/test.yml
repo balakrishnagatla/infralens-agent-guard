@@ -70,3 +70,19 @@ jobs:
       - env:
           OUTCOME: ${{ steps.guard.outcome }}
         run: '[ "$OUTCOME" = failure ]'
+
+  pr-comment-demo:
+    # On this repo's own PRs, post the report for the risky fixture so the comment path is exercised.
+    if: github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pull-requests: write
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - uses: ./
+        with:
+          plan-json: tests/risky.plan.json
+          fail-on: never
