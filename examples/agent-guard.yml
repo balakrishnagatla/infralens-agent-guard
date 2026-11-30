@@ -20,7 +20,7 @@ jobs:
 
       # Give the plan read-only credentials, e.g. with aws-actions/configure-aws-credentials and OIDC.
 
-      - uses: balakrishnagatla/infralens-agent-guard@v1
+      - uses: balakrishnagatla/infralens-agent-guard@v1.0.0
         with:
           working-directory: infra
           # plan-json: plan.json          # or pass a plan you already made
